@@ -1,0 +1,19 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Default capabilities for DocFlow desktop",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "shell:allow-open",
+    "dialog:allow-open",
+    "dialog:allow-save",
+    "dialog:allow-ask",
+    "notification:default",
+    "notification:allow-notify",
+    "fs:allow-read",
+    "fs:allow-write",
+    "fs:scope-app-data",
+    "updater:default"
+  ]
+}

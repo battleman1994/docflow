@@ -1,0 +1,15 @@
+package com.docflow.auth.repository;
+
+import com.docflow.auth.model.User;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
+
+@Repository
+public interface UserRepository extends JpaRepository<User, Long> {
+    Optional<User> findByPhone(String phone);
+    Optional<User> findByWechatUnionId(String wechatUnionId);
+    Optional<User> findByAlipayUserId(String alipayUserId);
+    boolean existsByPhone(String phone);
+}

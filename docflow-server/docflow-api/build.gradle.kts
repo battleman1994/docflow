@@ -15,4 +15,5 @@ dependencies {
     implementation("io.micrometer:micrometer-registry-prometheus")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.3")
     developmentOnly("org.springframework.boot:spring-boot-devtools")
+    testRuntimeOnly("com.h2database:h2")
 }
