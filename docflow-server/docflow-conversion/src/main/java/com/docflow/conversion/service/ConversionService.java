@@ -8,10 +8,10 @@ import com.docflow.conversion.repository.ConversionRepository;
 import com.docflow.document.model.Document;
 import com.docflow.document.repository.DocumentRepository;
 import com.docflow.storage.service.FileStorageService;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,7 +20,6 @@ import java.util.Map;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class ConversionService {
 
     private final ConversionRepository conversionRepository;
@@ -29,6 +28,21 @@ public class ConversionService {
     private final GotenbergClient gotenbergClient;
     private final RabbitTemplate rabbitTemplate;
     private final ConversionWebSocketHandler webSocketHandler;
+
+    public ConversionService(
+            ConversionRepository conversionRepository,
+            DocumentRepository documentRepository,
+            FileStorageService fileStorageService,
+            GotenbergClient gotenbergClient,
+            @Autowired(required = false) RabbitTemplate rabbitTemplate,
+            ConversionWebSocketHandler webSocketHandler) {
+        this.conversionRepository = conversionRepository;
+        this.documentRepository = documentRepository;
+        this.fileStorageService = fileStorageService;
+        this.gotenbergClient = gotenbergClient;
+        this.rabbitTemplate = rabbitTemplate;
+        this.webSocketHandler = webSocketHandler;
+    }
 
     private static final Map<String, String> FORMAT_TO_EXT = Map.of(
             "pdf", "pdf", "docx", "docx", "html", "html", "md", "md", "png", "png", "jpg", "jpg"
@@ -48,7 +62,11 @@ public class ConversionService {
                 .build();
         conv = conversionRepository.save(conv);
 
-        rabbitTemplate.convertAndSend(RabbitMQConfig.CONVERSION_QUEUE, conv.getId());
+        if (rabbitTemplate != null) {
+            rabbitTemplate.convertAndSend(RabbitMQConfig.CONVERSION_QUEUE, conv.getId());
+        } else {
+            processConversion(conv.getId());
+        }
         log.info("Conversion submitted: id={}, source={}, target={}", conv.getId(), doc.getFileExtension(), targetFormat);
         return conv;
     }
@@ -69,7 +87,7 @@ public class ConversionService {
                 .orElseThrow(() -> BusinessException.notFound("转换任务不存在"));
     }
 
-    @RabbitListener(queues = RabbitMQConfig.CONVERSION_QUEUE)
+    @RabbitListener(queues = RabbitMQConfig.CONVERSION_QUEUE, autoStartup = "false")
     @Transactional
     public void processConversion(Long conversionId) {
         Conversion conversion = conversionRepository.findById(conversionId).orElse(null);

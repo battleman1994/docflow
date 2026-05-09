@@ -1,51 +1,55 @@
 package com.docflow.auth.service;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Service
 public class SmsService {
 
-    private final StringRedisTemplate redisTemplate;
+    private final Map<String, CodeEntry> store = new ConcurrentHashMap<>();
+    private final Map<String, Long> rateLimit = new ConcurrentHashMap<>();
     private final SecureRandom random = new SecureRandom();
-    private static final String CODE_PREFIX = "sms:code:";
-    private static final String RATE_PREFIX = "sms:rate:";
+
+    @Autowired(required = false)
+    private StringRedisTemplate redisTemplate;
+
     private static final int CODE_EXPIRY_MINUTES = 5;
     private static final int RATE_LIMIT_SECONDS = 60;
 
-    public SmsService(StringRedisTemplate redisTemplate) {
-        this.redisTemplate = redisTemplate;
-    }
-
     public void sendVerificationCode(String phone) {
-        String rateKey = RATE_PREFIX + phone;
-        if (Boolean.TRUE.equals(redisTemplate.hasKey(rateKey))) {
-            Long ttl = redisTemplate.getExpire(rateKey, TimeUnit.SECONDS);
-            throw new RuntimeException("请" + (ttl != null ? ttl : 60) + "秒后再试");
+        long now = System.currentTimeMillis();
+        Long lastSent = rateLimit.get(phone);
+        if (lastSent != null && (now - lastSent) < RATE_LIMIT_SECONDS * 1000L) {
+            long remaining = RATE_LIMIT_SECONDS - (now - lastSent) / 1000;
+            throw new RuntimeException("请" + remaining + "秒后再试");
         }
 
         String code = String.format("%06d", random.nextInt(1_000_000));
-        redisTemplate.opsForValue().set(
-                CODE_PREFIX + phone, code, CODE_EXPIRY_MINUTES, TimeUnit.MINUTES);
-        redisTemplate.opsForValue().set(
-                rateKey, "1", RATE_LIMIT_SECONDS, TimeUnit.SECONDS);
+        rateLimit.put(phone, now);
 
-        log.info("SMS code sent to {}: {} (mock — integrate Aliyun SMS SDK in production)", phone, code);
+        if (redisTemplate != null) {
+            storeInRedis(phone, code);
+        } else {
+            storeInMemory(phone, code);
+        }
+
+        log.info("SMS code: phone={}, code={} (in-{})",
+                phone, code, redisTemplate != null ? "redis" : "memory");
     }
 
     public boolean verifyCode(String phone, String code) {
-        String key = CODE_PREFIX + phone;
-        String stored = redisTemplate.opsForValue().get(key);
-        if (stored != null && stored.equals(code)) {
-            redisTemplate.delete(key);
-            return true;
+        if (redisTemplate != null) {
+            return verifyFromRedis(phone, code);
         }
-        return false;
+        return verifyFromMemory(phone, code);
     }
 
     public void consumeCode(String phone, String code) {
@@ -53,4 +57,33 @@ public class SmsService {
             throw new RuntimeException("验证码错误或已过期");
         }
     }
+
+    private void storeInMemory(String phone, String code) {
+        store.put(phone, new CodeEntry(code, System.currentTimeMillis()));
+    }
+
+    private boolean verifyFromMemory(String phone, String code) {
+        CodeEntry entry = store.remove(phone);
+        if (entry == null) return false;
+        if (System.currentTimeMillis() - entry.timestamp > CODE_EXPIRY_MINUTES * 60 * 1000L) {
+            return false;
+        }
+        return entry.code.equals(code);
+    }
+
+    private void storeInRedis(String phone, String code) {
+        redisTemplate.opsForValue().set("sms:code:" + phone, code, CODE_EXPIRY_MINUTES, TimeUnit.MINUTES);
+        redisTemplate.opsForValue().set("sms:rate:" + phone, "1", RATE_LIMIT_SECONDS, TimeUnit.SECONDS);
+    }
+
+    private boolean verifyFromRedis(String phone, String code) {
+        String stored = redisTemplate.opsForValue().get("sms:code:" + phone);
+        if (stored != null && stored.equals(code)) {
+            redisTemplate.delete("sms:code:" + phone);
+            return true;
+        }
+        return false;
+    }
+
+    private record CodeEntry(String code, long timestamp) {}
 }
