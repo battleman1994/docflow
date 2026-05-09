@@ -1,0 +1,21 @@
+{
+  "name": "@docflow/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@docflow/core": "workspace:*",
+    "@docflow/shared": "workspace:*",
+    "@docflow/web": "workspace:*"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.2.0",
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0"
+  }
+}
