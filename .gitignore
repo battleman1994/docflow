@@ -36,6 +36,9 @@ data/
 # Third-party reference (cloned for analysis)
 gotenberg/
 
+# Turbo
+.turbo/
+
 # Test
 coverage/
 *.lcov

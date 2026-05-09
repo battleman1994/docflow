@@ -1,5 +1,4 @@
 plugins {
-    id("io.spring.dependency-management")
 }
 
 dependencies {

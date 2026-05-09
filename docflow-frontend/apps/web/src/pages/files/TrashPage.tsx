@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
-import { useDocumentStore } from '@docflow/core';
-import { formatFileSize, formatDate } from '@docflow/core';
+import { useDocumentStore, formatFileSize, formatDate } from '@docflow/core';
 import { RotateCcw } from 'lucide-react';
 
 export function TrashPage() {
@@ -23,7 +22,7 @@ export function TrashPage() {
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium truncate">{doc.title}</p>
                 <p className="text-xs text-gray-400">
-                  {formatFileSize(doc.fileSize)} · 删除于 {formatDate(doc.deletedAt || doc.updatedAt)}
+                  {formatFileSize(doc.fileSize)} · 删除于 {formatDate(doc.updatedAt)}
                 </p>
               </div>
               <button className="btn-secondary text-sm" onClick={() => restoreDocument(doc.id)}>

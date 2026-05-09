@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useDocumentStore, useConversionStore } from '@docflow/core';
-import { formatFileSize, formatDate, TARGET_FORMAT_LABELS, SUPPORTED_FORMATS } from '@docflow/shared';
+import { useDocumentStore, useConversionStore, formatFileSize, formatDate } from '@docflow/core';
+import { TARGET_FORMAT_LABELS, SUPPORTED_FORMATS } from '@docflow/shared';
 import { Download, Trash2, ArrowLeft, RefreshCw, Share2, FileText } from 'lucide-react';
 
 export function FileDetailPage() {
