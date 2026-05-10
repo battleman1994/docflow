@@ -14,7 +14,7 @@ interface AuthState {
   loginByWechat: (code: string) => Promise<boolean>;
   loginByAlipay: (code: string) => Promise<boolean>;
   bindPhone: (phone: string, code: string) => Promise<void>;
-  sendCode: (phone: string) => Promise<void>;
+  sendCode: (phone: string) => Promise<string>;
   logout: () => Promise<void>;
   restoreSession: () => void;
 }
@@ -114,7 +114,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   sendCode: async (phone: string) => {
-    await authApi.sendCode(phone);
+    const res = await authApi.sendCode(phone);
+    return res.data.code || '';
   },
 
   logout: async () => {

@@ -27,11 +27,11 @@ public class AuthService {
     private final JwtService jwtService;
 
     // ── Send code ──
-    public void sendCode(String phone) {
+    public String sendCode(String phone) {
         if (!phone.matches("^1\\d{10}$")) {
             throw BusinessException.badRequest("请输入有效的手机号");
         }
-        smsService.sendVerificationCode(phone);
+        return smsService.sendVerificationCode(phone);
     }
 
     // ── Phone login ──

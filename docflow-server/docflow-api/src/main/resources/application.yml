@@ -36,6 +36,8 @@ spring:
       max-request-size: 200MB
 
 docflow:
+  sms:
+    dev-mode: true
   jwt:
     secret: ${JWT_SECRET:docflow-dev-secret-key-must-be-at-least-256-bits-long-for-hs256}
     access-expiration-ms: 604800000    # 7 days
@@ -47,12 +49,6 @@ docflow:
     access-key: minioadmin
     secret-key: minioadmin
     bucket: docflow
-  sms:
-    provider: aliyun
-    access-key: ${SMS_ACCESS_KEY:}
-    secret-key: ${SMS_SECRET_KEY:}
-    sign-name: DocFlow
-    template-code: ${SMS_TEMPLATE_CODE:}
   wechat:
     app-id: ${WECHAT_APP_ID:}
     app-secret: ${WECHAT_APP_SECRET:}

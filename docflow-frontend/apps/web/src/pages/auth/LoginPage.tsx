@@ -9,11 +9,13 @@ export function LoginPage() {
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
   const [countdown, setCountdown] = useState(0);
+  const [sentCode, setSentCode] = useState('');
 
   const handleSendCode = async () => {
     if (!/^1\d{10}$/.test(phone)) return alert('请输入有效的手机号');
     try {
-      await sendCode(phone);
+      const returnedCode = await sendCode(phone);
+      if (returnedCode) setSentCode(returnedCode);
       setCountdown(60);
       const timer = setInterval(() => {
         setCountdown((c) => { if (c <= 1) { clearInterval(timer); return 0; } return c - 1; });
@@ -76,6 +78,12 @@ export function LoginPage() {
                 {countdown > 0 ? `${countdown}s` : '获取验证码'}
               </button>
             </div>
+            {sentCode && (
+              <p className="text-xs text-green-600 mt-1">
+                开发模式验证码: <span className="font-mono font-bold">{sentCode}</span>
+                （也可使用万能码 000000）
+              </p>
+            )}
           </div>
           <button
             className="btn-primary w-full"

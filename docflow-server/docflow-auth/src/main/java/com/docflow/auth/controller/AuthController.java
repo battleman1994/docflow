@@ -25,9 +25,9 @@ public class AuthController {
     record LogoutRequest(@NotBlank String refreshToken) {}
 
     @PostMapping("/send-code")
-    public ApiResponse<Map<String, Boolean>> sendCode(@Valid @RequestBody SendCodeRequest req) {
-        authService.sendCode(req.phone);
-        return ApiResponse.ok(Map.of("success", true));
+    public ApiResponse<Map<String, String>> sendCode(@Valid @RequestBody SendCodeRequest req) {
+        String code = authService.sendCode(req.phone);
+        return ApiResponse.ok(Map.of("success", "true", "code", code != null ? code : ""));
     }
 
     @PostMapping("/login/phone")

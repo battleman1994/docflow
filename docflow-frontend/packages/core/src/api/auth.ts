@@ -3,7 +3,7 @@ import type { User, LoginMethod } from '@docflow/shared';
 
 export const authApi = {
   sendCode: (phone: string) =>
-    apiClient.post<{ success: boolean }>('/api/v1/auth/send-code', { phone }),
+    apiClient.post<{ success: string; code: string }>('/api/v1/auth/send-code', { phone }),
 
   loginByPhone: (phone: string, code: string) =>
     apiClient.post<{ accessToken: string; refreshToken: string; user: User }>(
