@@ -1,5 +1,6 @@
 package com.docflow.document.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
@@ -15,6 +16,7 @@ import java.time.Instant;
 @AllArgsConstructor
 @Builder
 @EntityListeners(AuditingEntityListener.class)
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Document {
 
     @Id
@@ -45,6 +47,7 @@ public class Document {
     @Column(name = "owner_id", nullable = false)
     private Long ownerId;
 
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "parent", "children"})
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "folder_id")
     private Folder folder;

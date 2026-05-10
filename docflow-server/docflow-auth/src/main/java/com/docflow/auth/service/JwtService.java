@@ -39,7 +39,7 @@ public class JwtService {
 
     public String generateRefreshToken(Long userId) {
         return Jwts.builder()
-                .claims(Map.of("userId", userId, "type", "refresh"))
+                .claims(Map.of("userId", userId, "type", "refresh", "nonce", java.util.UUID.randomUUID().toString()))
                 .issuedAt(new Date())
                 .expiration(Date.from(Instant.now().plusMillis(refreshExpiration)))
                 .signWith(key)

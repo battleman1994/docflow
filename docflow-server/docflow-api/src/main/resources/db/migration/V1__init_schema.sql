@@ -17,7 +17,7 @@ CREATE INDEX idx_users_alipay_user_id ON users(alipay_user_id);
 -- Refresh tokens
 CREATE TABLE refresh_tokens (
     id          BIGSERIAL PRIMARY KEY,
-    token       VARCHAR(512) NOT NULL UNIQUE,
+    token       TEXT NOT NULL,
     user_id     BIGINT NOT NULL REFERENCES users(id),
     expires_at  TIMESTAMPTZ NOT NULL,
     revoked     BOOLEAN NOT NULL DEFAULT FALSE,

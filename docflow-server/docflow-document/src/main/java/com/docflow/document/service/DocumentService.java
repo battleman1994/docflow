@@ -31,8 +31,9 @@ public class DocumentService {
 
     private static final List<String> ALLOWED_EXTENSIONS = List.of(
             "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
-            "html", "htm", "md", "txt", "csv",
-            "png", "jpg", "jpeg", "gif", "webp", "svg"
+            "html", "htm", "md", "txt", "csv", "json", "xml", "yaml", "yml",
+            "png", "jpg", "jpeg", "gif", "webp", "svg", "bmp",
+            "zip", "rar", "7z", "tar", "gz"
     );
 
     @Transactional
